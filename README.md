@@ -105,5 +105,5 @@ Arquivo editável: [diagrama/desafio-arquitetura-de-solucoes.drawio](diagrama/de
 ├── README.md
 ├── enunciado/          # PDF do desafio
 ├── diagrama/           # .drawio e imagem do diagrama
-└── provisionamento/    # prints das configurações (etapa opcional)
+└── provisionamento/    # prints das configurações (etapa opcional - fazerei no decorrer do tempo)
 ```
