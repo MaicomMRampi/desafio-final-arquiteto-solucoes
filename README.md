@@ -23,7 +23,7 @@ Este projeto é a entrega do desafio final do Bootcamp Arquiteto(a) de Soluçõe
 - **Cloud:** AWS
 - **Região:** us-east-1 (N. Virginia)
 - **Ferramenta do diagrama:** draw.io
-- **Enunciado:** [enunciado/enunciado-desafio-final.pdf](enunciado/enunciado-desafio-final.pdf)
+- **Enunciado:** [enunciado/enunciado-desafio-final.pdf](Enunciado do Desafio Final - Bootcamp Arquiteto(a) de Soluções.pdf)
 
 ## 2. Requisitos atendidos
 
