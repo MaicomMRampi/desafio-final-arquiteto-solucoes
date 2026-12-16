@@ -44,7 +44,7 @@ Este projeto é a entrega do desafio final do Bootcamp Arquiteto(a) de Soluçõe
 
 Arquivo editável: [diagrama/desafio-arquitetura-de-solucoes.drawio](diagrama/desafio-arquitetura-de-solucoes.drawio)
 
-**Como ler:** setas pretas = fluxo normal · setas vermelhas tracejadas = failover e escalonamento.
+**Como ler:** Siga as bolinhas, quando algum evento que não está no esperado acontece, a linhas tracejadas mostram a ação que é realizada.
 
 ## 4. Componentes
 
