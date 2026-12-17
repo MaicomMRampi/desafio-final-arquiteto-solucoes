@@ -21,9 +21,9 @@ Arquitetura em nuvem **AWS** de alta disponibilidade, com balanceamento de carga
 Este projeto é a entrega do desafio final do Bootcamp Arquiteto(a) de Soluções. O objetivo é desenhar (e opcionalmente provisionar) um ambiente em nuvem que continue funcionando mesmo quando uma máquina, o banco de dados ou um datacenter inteiro falha.
 
 - **Cloud:** AWS
-- **Região:** us-east-1 (N. Virginia)
+- **Regiões:** us-east-1 (principal) e us-west-2 (recuperação de desastres)
 - **Ferramenta do diagrama:** draw.io
-- **Enunciado:** [enunciado/enunciado-desafio-final.pdf](enunciado.pdf)
+- **Enunciado:** [enunciado/enunciado.pdf](enunciado.pdf)
 
 ## 2. Requisitos atendidos
 
@@ -35,20 +35,22 @@ Este projeto é a entrega do desafio final do Bootcamp Arquiteto(a) de Soluçõe
 | Banco de dados PaaS com alta disponibilidade | Amazon RDS (PostgreSQL) Multi-AZ: Primary na AZ-a e Standby na AZ-b |
 | IAM para as VMs lerem/escreverem no banco | IAM Role (Instance Profile) com a permissão `rds-db:connect` e autenticação IAM no RDS |
 | Mecanismos de failover | Health check do ALB, reposição pelo Auto Scaling e failover automático do RDS Multi-AZ |
+| Recuperação de desastres | Réplica do RDS em outra região (us-west-2) e backups automáticos com retenção de 7 dias, copiados para a outra região |
+| Monitoramento e logs | CloudWatch (métricas, logs e alarmes) e CloudTrail (auditoria de ações na conta) |
 
 ## 3. Diagrama de arquitetura
 
-Diagrama modo escuro
+### Modo escuro
 
 ![Diagrama de arquitetura AWS](diagrama/diagramaEscuro.gif)
 
-Diagrama modo claro
+### Modo claro
 
 ![Diagrama de arquitetura AWS com legenda](diagrama/diagramaClaro.gif)
 
 Arquivo editável: [diagrama/desafio-arquitetura-de-solucoes.drawio](diagrama/desafio-arquitetura-de-solucoes.drawio)
 
-**Como ler:** Siga as bolinhas, quando algum evento que não está no esperado acontece, a linhas tracejadas mostram a ação que é realizada.
+**Como ler:** Siga as bolinhas de 1 a 5 para ver o caminho normal de um pedido; as linhas tracejadas vermelhas mostram o que acontece quando algo falha.
 
 ## 4. Componentes
 
@@ -68,6 +70,10 @@ Arquivo editável: [diagrama/desafio-arquitetura-de-solucoes.drawio](diagrama/de
 | **RDS Standby** | Réplica síncrona em outra AZ | Assumir automaticamente se o Primary falhar |
 | **CloudWatch Alarm** | Monitoramento de métricas | Avisar o Auto Scaling quando a CPU passar de 70% |
 | **IAM Role** | Conjunto de permissões atribuído às VMs | Permitir acesso ao banco com token temporário, sem senha fixa |
+| **NAT Gateway** (um por AZ) | Saída controlada para a internet | Permitir que as VMs privadas baixem atualizações sem ficarem expostas |
+| **Réplica cross-region** (us-west-2) | Cópia assíncrona do banco em outra região | Virar o banco principal se a região us-east-1 inteira cair |
+| **Backups automáticos** | Snapshots + logs de transação | Restaurar o banco em qualquer minuto dos últimos 7 dias |
+| **CloudTrail** | Registro de auditoria | Saber quem alterou o quê na conta AWS |
 
 ## 5. Fluxo de uma requisição
 
@@ -86,6 +92,7 @@ Arquivo editável: [diagrama/desafio-arquitetura-de-solucoes.drawio](diagrama/de
 | Pico de acesso | O CloudWatch detecta CPU > 70% e o Auto Scaling adiciona VMs (até 6) |
 | O banco Primary falha | O RDS promove o Standby a Primary em ~1–2 min; o endpoint (endereço) do banco não muda |
 | Uma AZ inteira cai | O ALB envia todo o tráfego para a AZ restante e o Auto Scaling recria as VMs nela |
+| A região inteira cai | A réplica em us-west-2 é promovida a banco principal (plano de desastre) |
 
 ## 7. Segurança
 
@@ -94,11 +101,18 @@ Arquivo editável: [diagrama/desafio-arquitetura-de-solucoes.drawio](diagrama/de
   - `sg-alb`: aceita HTTP/HTTPS da internet
   - `sg-app`: aceita tráfego apenas do `sg-alb`
   - `sg-db`: aceita a porta 5432 apenas do `sg-app`
-- **IAM Role:** nenhuma senha do banco fica guardada nas VMs; o token de acesso expira em 15 minutos.
+- **IAM Role (entrar no banco):** policy permitindo `rds-db:connect` para o usuário `app_user`. A VM gera um token que vale 15 minutos e usa como senha; nenhuma senha fica guardada nas máquinas.
+- **Permissões no PostgreSQL (o que fazer lá dentro):**
+  ```sql
+  CREATE USER app_user;
+  GRANT rds_iam TO app_user;
+  GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO app_user;
+  ```
+  Sem `DROP`/`ALTER`: princípio do menor privilégio.
 
 ## 8. Decisões de arquitetura
 
-- **AWS:** biblioteca de ícones completa no draw.io e free tier para boa parte do provisionamento.
+- **AWS:** biblioteca de ícones completa no draw.io e documentação ampla. Obs.: RDS Multi-AZ, NAT Gateway e réplica entre regiões são cobrados; para testes, desligar após o uso.
 - **2 AZs:** atende ao requisito de alta disponibilidade e é o mínimo exigido pelo RDS Multi-AZ.
 - **RDS Multi-AZ:** failover automático sem alterar a aplicação.
 - **IAM Role em vez de usuário/senha:** elimina credenciais fixas nas máquinas.
@@ -109,5 +123,5 @@ Arquivo editável: [diagrama/desafio-arquitetura-de-solucoes.drawio](diagrama/de
 ├── README.md
 ├── enunciado/          # PDF do desafio
 ├── diagrama/           # .drawio e imagem do diagrama
-└── provisionamento/    # prints das configurações (etapa opcional - fazerei no decorrer do tempo)
+└── provisionamento/    # prints das configurações (etapa opcional - farei no decorrer do tempo)
 ```
