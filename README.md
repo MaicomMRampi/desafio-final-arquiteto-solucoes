@@ -38,9 +38,9 @@ Este projeto é a entrega do desafio final do Bootcamp Arquiteto(a) de Soluçõe
 
 ## 3. Diagrama de arquitetura
 
-![Diagrama de arquitetura AWS](diagrama/diagrama-arquitetura.png)
+![Diagrama de arquitetura AWS](diagrama/diagramaEscuro.gif)
 
-![Diagrama de arquitetura AWS com legenda](diagrama/diagrama-arquitetura2.png)
+![Diagrama de arquitetura AWS com legenda](diagrama/diagramaClaro.gif)
 
 Arquivo editável: [diagrama/desafio-arquitetura-de-solucoes.drawio](diagrama/desafio-arquitetura-de-solucoes.drawio)
 
