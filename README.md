@@ -38,7 +38,11 @@ Este projeto é a entrega do desafio final do Bootcamp Arquiteto(a) de Soluçõe
 
 ## 3. Diagrama de arquitetura
 
+Diagrama modo escuro
+
 ![Diagrama de arquitetura AWS](diagrama/diagramaEscuro.gif)
+
+Diagrama modo claro
 
 ![Diagrama de arquitetura AWS com legenda](diagrama/diagramaClaro.gif)
 
