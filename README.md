@@ -23,7 +23,7 @@ Este projeto é a entrega do desafio final do Bootcamp Arquiteto(a) de Soluçõe
 - **Cloud:** AWS
 - **Regiões:** us-east-1 (principal) e us-west-2 (recuperação de desastres)
 - **Ferramenta do diagrama:** draw.io
-- **Enunciado:** [enunciado/enunciado.pdf](enunciado.pdf)
+- **Enunciado:** [enunciado/enunciado.pdf](enunciado/enunciado.pdf)
 
 ## 2. Requisitos atendidos
 
